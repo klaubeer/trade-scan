@@ -32,7 +32,10 @@ def calcular_ifr2(df: pd.DataFrame) -> pd.Series:
 
     rs = media_ganho / media_perda.replace(0, np.nan)
     ifr2 = 100 - (100 / (1 + rs))
-    return ifr2
+    # Sem perdas médias (só altas) o IFR é 100, não indefinido. Sem ganhos nem
+    # perdas (preço parado) continua indefinido (NaN).
+    sem_perda = (media_perda == 0) & (media_ganho > 0)
+    return ifr2.where(~sem_perda, 100.0)
 
 
 # ---------------------------------------------------------------------------
